@@ -1,4 +1,4 @@
-name: LAB1 quality
+name: LAB1 and LAB2 quality
 on:
   push:
     branches: [main, develop, 'feature/**', 'fix/**']
@@ -38,11 +38,14 @@ jobs:
       - run: python lab1.py tamper
       - run: python lab1.py run
       - run: python lab1.py reproduce
+      - name: Run Lab2 full/chunks comparison
+        run: python lab2.py run
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
         if: ${{ always() && steps.fresh.outcome == 'success' }}
         with:
-          name: lab1-check-evidence
+          name: lab1-lab2-check-evidence
           path: |
             reports/LAB1/
+            reports/LAB2/
             mlruns/
           retention-days: 14
