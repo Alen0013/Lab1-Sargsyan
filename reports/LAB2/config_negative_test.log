@@ -1,0 +1,3 @@
+PASS: Размер чанка 0 — ValidationError: 1 validation error for Config
+PASS: Отрицательный seed — ValidationError: 1 validation error for Config
+PASS: Неверная модель — ValidationError: 1 validation error for Config
