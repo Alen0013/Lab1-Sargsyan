@@ -1,0 +1,19 @@
+author: Саргсян Ален Артурович
+variant: 25
+data_path: data/raw/breast_cancer.csv
+seed: 42
+batch_size: 16
+chunk_size: 32
+hidden1: 64
+hidden2: 32
+max_epochs: 35
+patience: 7
+min_delta: 0.0001
+learning_rate: 0.003
+weight_decay: 0.0001
+val_fraction: 0.15
+test_fraction: 0.2
+calibration_fraction: 0.2
+bootstrap_samples: 200
+repro_tolerance: 0.005
+bins: 10

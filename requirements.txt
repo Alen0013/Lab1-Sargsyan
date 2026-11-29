@@ -9,4 +9,4 @@ mlflow-skinny==3.1.4
 pre-commit==4.3.0
 ruff==0.13.3
 pytest==8.4.2
-
+torch>=2.3,<3

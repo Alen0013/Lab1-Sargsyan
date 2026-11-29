@@ -1,7 +1,7 @@
-name: LAB1 and LAB2 quality
+name: LAB1 LAB2 LAB3 quality
 on:
   push:
-    branches: [main, develop, 'feature/**', 'fix/**']
+    branches: [main, develop, 'feature/**', 'fix/**', 'docs/**']
   pull_request:
     branches: [main, develop]
   workflow_dispatch:
@@ -10,7 +10,7 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       MPLBACKEND: Agg
       PYTHONHASHSEED: '42'
@@ -18,13 +18,15 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       MKL_NUM_THREADS: '1'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0, Node 24
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
+      - name: Install CPU PyTorch for tests
+        run: python -m pip install -r requirements_lab3.txt --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pre_commit run --all-files --show-diff-on-failure
       - name: Create fresh verification evidence
         id: fresh
@@ -40,12 +42,17 @@ jobs:
       - run: python lab1.py reproduce
       - name: Run Lab2 full/chunks comparison
         run: python lab2.py run
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
+      - name: Run Lab3 full/chunks comparison
+        run: python lab3.py run
+      - name: Verify Lab3 checkpoints
+        run: python lab3.py verify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() && steps.fresh.outcome == 'success' }}
         with:
-          name: lab1-lab2-check-evidence
+          name: lab1-lab2-lab3-check-evidence
           path: |
             reports/LAB1/
             reports/LAB2/
+            reports/LAB3/
             mlruns/
           retention-days: 14
