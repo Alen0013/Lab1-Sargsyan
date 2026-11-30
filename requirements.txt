@@ -10,3 +10,4 @@ pre-commit==4.3.0
 ruff==0.13.3
 pytest==8.4.2
 torch>=2.3,<3
+psutil>=5.9,<8

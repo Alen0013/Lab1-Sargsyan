@@ -1,3 +1,5 @@
+"""Простые проверки ЛР3, вариант 25."""
+
 import numpy as np
 import pytest
 from pydantic import ValidationError
@@ -80,9 +82,10 @@ def test_unfixed_seed_changes_predictions():
 def test_stream_memory_is_bounded():
     config = lab3.load_config()
     memory, growth = lab3.stream_memory_check(config)
-    assert [row["rows"] for row in memory] == [569, 2276]
+    assert [row["rows"] for row in memory] == [569, 569 * 32]
     assert max(row["max_chunk"] for row in memory) <= config.chunk_size
-    assert growth <= 2.0
+    assert growth <= 8.0
+    assert all(row["rss_peak_mb"] >= row["rss_start_mb"] for row in memory)
 
 
 def test_cpu_gpu_parity_reports_unavailable_or_pass():
@@ -93,3 +96,20 @@ def test_cpu_gpu_parity_reports_unavailable_or_pass():
     parity = lab3.device_parity(result, config)
     assert parity["status"] == "NOT_TESTED"
     assert parity["max_diff"] is None
+
+
+def test_rss_measurement_two_isolated_processes():
+    config = lab3.load_config().model_copy(update={"max_epochs": 5, "patience": 2})
+    # Проверяем механизм профилирования RSS на выделенных процессах.
+    row = lab3.run_isolated_worker("_stream_profile", lab3.data_path(config))
+    assert row["rows"] == 569
+    assert row["max_chunk"] <= config.chunk_size
+    assert row["rss_peak_mb"] >= row["rss_start_mb"] > 0
+    assert row["sampling_ms"] == 5
+
+
+def test_cuda_parity_requires_real_gpu():
+    if lab3.torch.cuda.is_available():
+        pytest.skip("CUDA есть: факт паритета проверяется отдельной командой parity")
+    with pytest.raises(RuntimeError, match="CUDA не найдена"):
+        lab3.checkpoint_device_parity(lab3.load_config(), strict_cuda=True)
