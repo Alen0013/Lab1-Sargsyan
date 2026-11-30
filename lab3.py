@@ -649,16 +649,22 @@ def log_mlflow(result, config, label, artifacts, skip=False):
                 "commit": git_commit(),
             }
         )
-        mlflow.log_metrics(
-            {metric: values["value"] for metric, values in result["metrics"].items()}
-            | {
+        scalars = {metric: values["value"] for metric, values in result["metrics"].items()}
+        scalars.update(
+            {
                 "seconds": result["seconds"],
-                "rss_peak_mb": result["rss_peak_mb"],
-                "rss_delta_mb": result["rss_delta_mb"],
                 "temperature": result["temperature"],
                 "best_val_loss": min(row["val_loss"] for row in result["curves"]),
             }
         )
+        # Только full/chunks профилируются по RSS. Повтор и негативный запуск
+        # используют те же метрики, но отдельного RSS-замера у них нет.
+        rss_fields = ("rss_peak_mb", "rss_delta_mb")
+        if any(field in result for field in rss_fields):
+            if not all(field in result for field in rss_fields):
+                raise ValueError("Неполный RSS-замер: требуется peak и delta")
+            scalars.update({field: result[field] for field in rss_fields})
+        mlflow.log_metrics(scalars)
         for artifact in artifacts:
             mlflow.log_artifact(str(artifact))
         return run.info.run_id

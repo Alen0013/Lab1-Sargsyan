@@ -113,3 +113,44 @@ def test_cuda_parity_requires_real_gpu():
         pytest.skip("CUDA есть: факт паритета проверяется отдельной командой parity")
     with pytest.raises(RuntimeError, match="CUDA не найдена"):
         lab3.checkpoint_device_parity(lab3.load_config(), strict_cuda=True)
+
+
+def test_mlflow_does_not_require_rss_for_repeat_runs(monkeypatch):
+    """Повтор/изменённый seed не имеют RSS-полей, это штатная ситуация."""
+    import sys
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    logged = []
+    fake_mlflow = SimpleNamespace(
+        set_tracking_uri=lambda uri: None,
+        set_experiment=lambda name: None,
+        start_run=lambda run_name: nullcontext(
+            SimpleNamespace(info=SimpleNamespace(run_id="test"))
+        ),
+        log_params=lambda params: None,
+        log_metrics=lambda metrics: logged.append(metrics),
+        log_artifact=lambda artifact: None,
+    )
+    monkeypatch.setitem(sys.modules, "mlflow", fake_mlflow)
+    config = lab3.load_config()
+    base = {
+        "mode": "chunks",
+        "init_seed": config.seed,
+        "metrics": {"brier": {"value": 0.04}},
+        "seconds": 0.4,
+        "temperature": 1.2,
+        "curves": [{"val_loss": 0.1}],
+    }
+    assert lab3.log_mlflow(base, config, "lab3_chunks_repeat", []) == "test"
+    assert "rss_peak_mb" not in logged[-1]
+    assert "rss_delta_mb" not in logged[-1]
+
+    measured = {**base, "rss_peak_mb": 180.0, "rss_delta_mb": 12.5}
+    assert lab3.log_mlflow(measured, config, "lab3_chunks", []) == "test"
+    assert logged[-1]["rss_peak_mb"] == 180.0
+    assert logged[-1]["rss_delta_mb"] == 12.5
+
+    # Неполные измерения не должны скрываться.
+    with pytest.raises(ValueError, match="Неполный RSS"):
+        lab3.log_mlflow({**base, "rss_peak_mb": 180.0}, config, "bad", [])
