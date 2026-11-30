@@ -3,12 +3,14 @@
 import argparse
 import csv
 import hashlib
+import json
 import os
 import random
 import subprocess
+import sys
 import tempfile
+import threading
 import time
-import tracemalloc
 from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
@@ -17,6 +19,7 @@ from typing import Literal
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import psutil
 import torch
 import torch.nn as nn
 import yaml
@@ -308,23 +311,18 @@ def evaluate(model, reader, scaler, temperature, config):
 
 
 def measure(mode, config, init_seed=None):
-    tracemalloc.start()
+    """Обучение и метрики. Измерение RSS выполняется отдельно, в свежем процессе."""
     start = time.perf_counter()
-    try:
-        reader = Reader(mode, config)
-        model, scaler, curves, counts = fit_model(reader, config, init_seed)
-        temperature, cal_loss = fit_temperature(model, reader, scaler)
-        metrics, n_test, first_probs = evaluate(model, reader, scaler, temperature, config)
-        elapsed = time.perf_counter() - start
-        _, peak = tracemalloc.get_traced_memory()
-    finally:
-        tracemalloc.stop()
+    reader = Reader(mode, config)
+    model, scaler, curves, counts = fit_model(reader, config, init_seed)
+    temperature, cal_loss = fit_temperature(model, reader, scaler)
+    metrics, n_test, first_probs = evaluate(model, reader, scaler, temperature, config)
+    elapsed = time.perf_counter() - start
     return {
         "mode": mode,
         "init_seed": config.seed if init_seed is None else init_seed,
         "metrics": metrics,
         "seconds": elapsed,
-        "peak_mb": peak / 1024**2,
         "temperature": temperature,
         "cal_loss": cal_loss,
         "curves": curves,
@@ -335,6 +333,93 @@ def measure(mode, config, init_seed=None):
         "scaler": scaler,
         "run_id": None,
     }
+
+
+def sample_process_rss(operation):
+    """RSS процесса, включая память NumPy/PyTorch; опрос каждые ~5 мс."""
+    process = psutil.Process(os.getpid())
+    baseline = process.memory_info().rss
+    values = [baseline]
+    stop = threading.Event()
+
+    def poll():
+        while not stop.wait(0.005):
+            values.append(process.memory_info().rss)
+
+    worker = threading.Thread(target=poll, daemon=True)
+    worker.start()
+    try:
+        result = operation()
+    finally:
+        stop.set()
+        worker.join(timeout=2)
+        values.append(process.memory_info().rss)
+    peak = max(values)
+    return result, {
+        "rss_start_mb": baseline / 1048576,
+        "rss_peak_mb": peak / 1048576,
+        "rss_delta_mb": (peak - baseline) / 1048576,
+        "sampling_ms": 5,
+    }
+
+
+def isolated_profile(mode, config):
+    """Бенчмарк одной модели в новом Python-процессе, без накопления памяти от другого режима."""
+    raw, mem = sample_process_rss(lambda: measure(mode, config))
+    return {
+        "mode": mode,
+        "seconds": raw["seconds"],
+        "epochs": len(raw["curves"]),
+        "brier": raw["metrics"]["brier"]["value"],
+        **mem,
+    }
+
+
+def isolated_stream_profile(path, config):
+    """Измеряем RSS только потокового чтения, с отдельным чистым процессом."""
+    local = config.model_copy(update={"data_path": str(path)})
+
+    def read_rows():
+        count = maximum = 0
+        for x, _, _ in Reader("chunks", local).frames():
+            count += len(x)
+            maximum = max(maximum, len(x))
+        return {"rows": count, "max_chunk": maximum}
+
+    start = time.perf_counter()
+    counted, mem = sample_process_rss(read_rows)
+    return {**counted, **mem, "seconds": time.perf_counter() - start}
+
+
+def run_isolated_worker(command, argument):
+    """Запускаем замер на одинаковой среде в новом процессе, вывод только в JSON."""
+    env = os.environ.copy()
+    for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        env[key] = "1"
+    completed = subprocess.run(
+        [sys.executable, str(ROOT / "lab3.py"), command, str(argument)],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+        env=env,
+        check=False,
+    )
+    if completed.returncode != 0:
+        raise RuntimeError(f"Ошибка замера RSS ({argument}):\n{completed.stderr[-2500:]}")
+    return json.loads(completed.stdout.strip().splitlines()[-1])
+
+
+def rss_memory_compare(config, results):
+    """Одинаковая версия кода/seed и два независимых процесса для full и chunks."""
+    samples = {}
+    for result in results:
+        row = run_isolated_worker("_profile", result["mode"])
+        if abs(row["brier"] - result["metrics"]["brier"]["value"]) > 1e-8:
+            raise AssertionError("Бенчмарк памяти дал другие метрики; сравнение недействительно")
+        result.update({k: row[k] for k in ("rss_start_mb", "rss_peak_mb", "rss_delta_mb")})
+        result["profile_seconds"] = row["seconds"]
+        samples[result["mode"]] = row
+    return samples
 
 
 def save_checkpoint(result, path, config):
@@ -395,40 +480,128 @@ def device_parity(result, config):
 
 
 def stream_memory_check(config):
-    """Одна и четыре копии CSV: расход памяти потокового чтения должен быть ограничен."""
-    origin = data_path(config).read_text(encoding="utf-8")
-    header, separator, body = origin.partition("\n")
-    if not separator:
+    """1x и 32x CSV: RSS потокового чтения в изолированных процессах."""
+    path = data_path(config)
+    with path.open("r", encoding="utf-8") as source:
+        header = source.readline()
+        body = source.read()
+    if not header or not body:
         raise ValueError("Неожиданный формат CSV")
     measured = []
     with tempfile.TemporaryDirectory() as temp_dir:
-        for copies in (1, 4):
-            path = Path(temp_dir) / f"breast_x{copies}.csv"
-            path.write_text(header + "\n" + body * copies, encoding="utf-8")
-            local = config.model_copy(update={"data_path": str(path)})
-            tracemalloc.start()
-            start = time.perf_counter()
-            try:
-                seen = max_rows = 0
-                for x, _, _ in Reader("chunks", local).frames():
-                    seen += len(x)
-                    max_rows = max(max_rows, len(x))
-                _, peak = tracemalloc.get_traced_memory()
-            finally:
-                tracemalloc.stop()
-            measured.append(
+        for copies in (1, 32):
+            destination = Path(temp_dir) / f"breast_x{copies}.csv"
+            with destination.open("w", encoding="utf-8") as out:
+                out.write(header)
+                for _ in range(copies):
+                    out.write(body)
+            row = run_isolated_worker("_stream_profile", destination)
+            row["copies"] = copies
+            if row["rows"] != 569 * copies:
+                raise AssertionError("Ошибочное количество потоковых строк")
+            measured.append(row)
+    growth_mb = measured[1]["rss_peak_mb"] - measured[0]["rss_peak_mb"]
+    if growth_mb > 8.0 or measured[1]["max_chunk"] > config.chunk_size:
+        raise AssertionError(f"Потоковая RSS растёт при увеличении файла: {growth_mb:.2f} МиБ")
+    return measured, growth_mb
+
+
+def checkpoint_device_parity(config, strict_cuda=False):
+    """Те же сохранённые веса и входные float32: CPU и CUDA, обе модели, все test-строки."""
+    files = ("dl_model.pt", "dl_model_chunks.pt")
+    rows = []
+    if not torch.cuda.is_available() and strict_cuda:
+        raise RuntimeError(
+            "CUDA не найдена. Запустите python lab3.py parity на машине с NVIDIA GPU "
+            "или в Google Colab с runtime GPU. NOT_TESTED не считается проверкой."
+        )
+    if torch.cuda.is_available():
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+    for filename in files:
+        path = OUT / filename
+        model_hash = sha256(path)
+        if not torch.cuda.is_available():
+            rows.append(
                 {
-                    "copies": copies,
-                    "rows": seen,
-                    "peak_mb": peak / 1024**2,
-                    "seconds": time.perf_counter() - start,
-                    "max_chunk": max_rows,
+                    "model": filename,
+                    "checkpoint_sha256": model_hash,
+                    "device": "CUDA недоступна",
+                    "n": 0,
+                    "max_diff": "",
+                    "tolerance": 1e-5,
+                    "status": "NOT_TESTED",
+                    "torch_version": str(torch.__version__),
                 }
             )
-    growth_mb = measured[1]["peak_mb"] - measured[0]["peak_mb"]
-    if growth_mb > 2.0 or measured[1]["max_chunk"] > config.chunk_size:
-        raise AssertionError(f"Потоковая память растёт: {growth_mb:.2f} МиБ")
-    return measured, growth_mb
+            continue
+        cpu_model, mean, scale, temperature = load_checkpoint(path)
+        gpu_model = deepcopy(cpu_model).to("cuda:0").eval()
+        count, largest = 0, 0.0
+        loader = Reader("chunks", config).loader("test", mean, scale)
+        with torch.inference_mode():
+            for x, _ in loader:
+                cpu = torch.sigmoid(cpu_model(x) / temperature)
+                cuda = torch.sigmoid(gpu_model(x.to("cuda:0")) / temperature).cpu()
+                largest = max(largest, float((cpu - cuda).abs().max().item()))
+                count += len(x)
+        row = {
+            "model": filename,
+            "checkpoint_sha256": model_hash,
+            "device": torch.cuda.get_device_name(0),
+            "n": count,
+            "max_diff": largest,
+            "tolerance": 1e-5,
+            "status": "PASS" if largest <= 1e-5 else "FAIL",
+            "torch_version": str(torch.__version__),
+        }
+        rows.append(row)
+        if row["status"] != "PASS":
+            raise AssertionError(f"CPU/CUDA паритет {filename}: {largest} > 1e-5")
+    return rows
+
+
+def parity_report_line(rows):
+    if all(row["status"] == "PASS" for row in rows):
+        details = "; ".join(
+            f"{row['model']}: n={row['n']}, max|CPU-CUDA|={float(row['max_diff']):.8g}"
+            for row in rows
+        )
+        return (
+            f"Паритет CPU/CUDA: **PASS** (порог 1e-5; {details}). "
+            f"GPU: {rows[0]['device']}; PyTorch: {rows[0]['torch_version']}. "
+            "Одинаковые веса чекпоинтов и float32-входы, sigmoid после температуры. "
+            "Источники: `device_parity.csv`, `lab3.py parity`."
+        )
+    return (
+        "Паритет CPU/CUDA: **NOT_TESTED** — CUDA недоступна на машине замера. "
+        "Это не выполненная проверка. Нужен запуск `python lab3.py parity` на NVIDIA GPU "
+        "с теми же чекпоинтами; источник `device_parity.csv`."
+    )
+
+
+def write_parity_evidence(rows):
+    columns = [
+        "model",
+        "checkpoint_sha256",
+        "device",
+        "n",
+        "max_diff",
+        "tolerance",
+        "status",
+        "torch_version",
+    ]
+    save_csv(OUT / "device_parity.csv", rows, columns)
+    report_path = OUT / "lab3_report.md"
+    if report_path.is_file():
+        content = report_path.read_text(encoding="utf-8")
+        lines = content.splitlines()
+        found = [i for i, line in enumerate(lines) if line.startswith("Паритет CPU/CUDA:")]
+        if len(found) != 1:
+            raise ValueError("Не найдена строка паритета в отчёте; сначала запустите lab3.py run")
+        lines[found[0]] = parity_report_line(rows)
+        report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return rows
 
 
 def negative_configs(config):
@@ -476,15 +649,22 @@ def log_mlflow(result, config, label, artifacts, skip=False):
                 "commit": git_commit(),
             }
         )
-        mlflow.log_metrics(
-            {metric: values["value"] for metric, values in result["metrics"].items()}
-            | {
+        scalars = {metric: values["value"] for metric, values in result["metrics"].items()}
+        scalars.update(
+            {
                 "seconds": result["seconds"],
-                "python_peak_mb": result["peak_mb"],
                 "temperature": result["temperature"],
                 "best_val_loss": min(row["val_loss"] for row in result["curves"]),
             }
         )
+        # Только full/chunks профилируются по RSS. Повтор и негативный запуск
+        # используют те же метрики, но отдельного RSS-замера у них нет.
+        rss_fields = ("rss_peak_mb", "rss_delta_mb")
+        if any(field in result for field in rss_fields):
+            if not all(field in result for field in rss_fields):
+                raise ValueError("Неполный RSS-замер: требуется peak и delta")
+            scalars.update({field: result[field] for field in rss_fields})
+        mlflow.log_metrics(scalars)
         for artifact in artifacts:
             mlflow.log_artifact(str(artifact))
         return run.info.run_id
@@ -554,7 +734,10 @@ def write_outputs(
         {
             "mode": result["mode"],
             "seconds": result["seconds"],
-            "python_peak_mb": result["peak_mb"],
+            "rss_start_mb": result["rss_start_mb"],
+            "rss_peak_mb": result["rss_peak_mb"],
+            "rss_delta_mb": result["rss_delta_mb"],
+            "profile_seconds": result["profile_seconds"],
             "epochs": len(result["curves"]),
             "run_id": result["run_id"],
         }
@@ -563,14 +746,32 @@ def write_outputs(
     save_csv(
         OUT / "memory_compare.csv",
         memory_rows,
-        ["mode", "seconds", "python_peak_mb", "epochs", "run_id"],
+        [
+            "mode",
+            "seconds",
+            "rss_start_mb",
+            "rss_peak_mb",
+            "rss_delta_mb",
+            "profile_seconds",
+            "epochs",
+            "run_id",
+        ],
     )
     save_csv(
         OUT / "stream_memory_check.csv",
         memory_detail,
-        ["copies", "rows", "peak_mb", "seconds", "max_chunk"],
+        [
+            "rows",
+            "max_chunk",
+            "rss_start_mb",
+            "rss_peak_mb",
+            "rss_delta_mb",
+            "sampling_ms",
+            "seconds",
+            "copies",
+        ],
     )
-    save_csv(OUT / "device_parity.csv", [parity], ["device", "n", "max_diff", "status"])
+    write_parity_evidence(parity)
     (OUT / "reproducibility.log").write_text(reproducibility, encoding="utf-8")
     (OUT / "dl_negative.log").write_text("\n".join(negative) + "\n", encoding="utf-8")
 
@@ -606,24 +807,28 @@ def write_outputs(
         "",
         "## Сравнение режимов (95% бутстрэп-интервалы)",
         "| Режим | Test n | Accuracy [95% ДИ] | Brier [95% ДИ] | ECE [95% ДИ] | "
-        "Recall malignant [95% ДИ] | Python-пик, МиБ | Время, с | MLflow run_id |",
-        "|---|---:|---|---|---|---|---:|---:|---|",
+        "Recall malignant [95% ДИ] | RSS-пик, МиБ | ΔRSS, МиБ | Время, с | MLflow run_id |",
+        "|---|---:|---|---|---|---|---:|---:|---:|---|",
     ]
     for result in results:
         m = result["metrics"]
         lines.append(
             f"| {result['mode']} | {result['test_n']} | {interval(m['accuracy'])} | "
             f"{interval(m['brier'])} | {interval(m['ece'])} | "
-            f"{interval(m['recall_malignant'])} | {result['peak_mb']:.2f} | "
+            f"{interval(m['recall_malignant'])} | {result['rss_peak_mb']:.2f} | "
+            f"{result['rss_delta_mb']:.2f} | "
             f"{result['seconds']:.3f} | `{result['run_id']}` |"
         )
     lines += [
         "",
         "Все метрики, в том числе log_loss, и их 95% интервалы приведены в `dl_metrics.csv`; "
         f"бутстрэп: {config.bootstrap_samples} повторов, фиксированное зерно.",
-        "Память измерена `tracemalloc` (учитывает Python-аллокации, не всю RSS-память процесса); "
-        "время — `perf_counter`. MLflow-логирование не входит в измеренный участок.",
-        f"При увеличении CSV в 4 раза пик потокового чтения изменился на "
+        "Память: RSS всего процесса, включая NumPy/PyTorch, через `psutil`, "
+        "опрос каждые 5 мс в отдельных свежих Python-процессах после прогрева; "
+        "RSS-пик и рост от старта приведены в `memory_compare.csv`. "
+        "Время: `perf_counter` обучения без MLflow; время отдельного профиля "
+        "также есть в `memory_compare.csv`. Эти результаты CPU-замера, не GPU VRAM.",
+        f"При увеличении CSV в 32 раза RSS-пик потокового чтения изменился на "
         f"{memory_growth:+.3f} МиБ, максимальная порция "
         f"{max(item['max_chunk'] for item in memory_detail)} строк (`stream_memory_check.csv`).",
         "",
@@ -642,9 +847,7 @@ def write_outputs(
         f"Режим совпадения: **допуск {config.repro_tolerance}** для ключевых метрик при двух запусках chunks "
         "с одинаковым seed. Проверка: `reproducibility.log`.",
         f"{reproducibility.strip()}",
-        f"Паритет CPU/CUDA: **{parity['status']}**. Устройство: {parity['device']}. "
-        f"Максимальная разность: {parity['max_diff'] if parity['max_diff'] is not None else 'нет данных'} "
-        "(`device_parity.csv`). Если CUDA недоступна, проверка ускорителя не заявляется.",
+        parity_report_line(parity),
         "`dl_negative.log`: неправильные настройки отвергнуты Pydantic, "
         "а обучение с другой случайной инициализацией даёт различающиеся предсказания. "
         "Тест потокового загрузчика проверяет ограничение размера порции.",
@@ -719,14 +922,15 @@ def run(config, skip_mlflow=False):
     negative.append(
         f"PASS: seed {config.seed} vs {config.seed + 1}: max prediction difference {different:.8g}"
     )
+    rss_memory_compare(config, (full, chunks))
     memory_detail, memory_growth = stream_memory_check(config)
-    parity = device_parity(full, config)
     hashes = {
         "full": save_checkpoint(full, OUT / "dl_model.pt", config),
         "chunks": save_checkpoint(chunks, OUT / "dl_model_chunks.pt", config),
     }
     for mode, result in (("full", full), ("chunks", chunks)):
         verify_checkpoint(result, OUT / f"dl_model{'_chunks' if mode == 'chunks' else ''}.pt")
+    parity = checkpoint_device_parity(config)
     repeated_text = (
         f"Repeat chunks seed={config.seed}: PASS; "
         f"max key metric delta={delta:.9g} (tolerance {config.repro_tolerance}).\n"
@@ -734,7 +938,7 @@ def run(config, skip_mlflow=False):
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "reproducibility.log").write_text(repeated_text, encoding="utf-8")
     (OUT / "dl_negative.log").write_text("\n".join(negative) + "\n", encoding="utf-8")
-    save_csv(OUT / "device_parity.csv", [parity], ["device", "n", "max_diff", "status"])
+    write_parity_evidence(parity)
     for result, label, artifacts in (
         (full, "lab3_full", [OUT / "dl_model.pt", ROOT / "configs/lab3.yaml"]),
         (chunks, "lab3_chunks", [OUT / "dl_model_chunks.pt", ROOT / "configs/lab3.yaml"]),
@@ -781,8 +985,8 @@ def run(config, skip_mlflow=False):
         f"seed negative prediction delta {different:.6g}"
     )
     print(f"PASS: отчёт, модели и метрики: {OUT}")
-    if parity["status"] == "NOT_TESTED":
-        print("CUDA отсутствует: паритет CPU/CUDA не проверен (отмечено в отчёте)")
+    if any(row["status"] == "NOT_TESTED" for row in parity):
+        print("CUDA отсутствует: CPU/CUDA не проверен. Выполните lab3.py parity на GPU.")
 
 
 def verify(config):
@@ -800,18 +1004,54 @@ def verify(config):
             raise AssertionError("Некорректные веса модели")
         print(f"PASS {name}: SHA-256 {digest}")
     print(f"PASS исходный CSV: {data_hash}")
+    parity_path = OUT / "device_parity.csv"
+    if parity_path.is_file():
+        with parity_path.open(encoding="utf-8", newline="") as handle:
+            evidence = list(csv.DictReader(handle))
+        if evidence and all(row["status"] == "PASS" for row in evidence):
+            if {row["model"] for row in evidence} != {"dl_model.pt", "dl_model_chunks.pt"}:
+                raise AssertionError("Неполный комплект доказательств CPU/CUDA")
+            for row in evidence:
+                if row["checkpoint_sha256"] != sha256(OUT / row["model"]):
+                    raise AssertionError("CUDA-замер относится к другому чекпоинту")
+                if not 0 <= float(row["max_diff"]) <= 1e-5 or int(row["n"]) <= 0:
+                    raise AssertionError("Недействительная метрика паритета CPU/CUDA")
+            print("PASS CUDA evidence: два чекпоинта, хеши совпадают, max_diff <= 1e-5")
+        else:
+            print("WARN: CPU/CUDA parity не проверен, нужен реальный GPU")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("run", "verify"))
+    parser.add_argument(
+        "command", choices=("run", "verify", "parity", "_profile", "_stream_profile")
+    )
+    parser.add_argument("argument", nargs="?", help="Режим для внутреннего замера RSS")
     parser.add_argument("--no-mlflow", action="store_true", help="Только локальная проверка")
     args = parser.parse_args()
     config = load_config()
     if args.command == "run":
         run(config, skip_mlflow=args.no_mlflow)
-    else:
+    elif args.command == "verify":
         verify(config)
+    elif args.command == "parity":
+        verify(config)
+        rows = checkpoint_device_parity(config, strict_cuda=True)
+        write_parity_evidence(rows)
+        for row in rows:
+            print(
+                f"PASS {row['model']}: n={row['n']}; max difference={row['max_diff']:.9g}; "
+                f"GPU={row['device']}; checkpoint_sha256={row['checkpoint_sha256']}"
+            )
+    elif args.command == "_profile":
+        if args.argument not in ("full", "chunks"):
+            parser.error("_profile требует full или chunks")
+        warmup_torch()
+        print(json.dumps(isolated_profile(args.argument, config)))
+    elif args.command == "_stream_profile":
+        if not args.argument:
+            parser.error("_stream_profile требует путь к CSV")
+        print(json.dumps(isolated_stream_profile(args.argument, config)))
 
 
 if __name__ == "__main__":

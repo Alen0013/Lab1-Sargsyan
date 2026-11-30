@@ -1,2 +1,3 @@
-device,n,max_diff,status
-CUDA недоступна,0,,NOT_TESTED
+model,checkpoint_sha256,device,n,max_diff,tolerance,status,torch_version
+dl_model.pt,171edd2b7582484e93168913996af85a56fe9b3f567d3c05474c0995e809d7e6,Tesla T4,107,1.1920928955078125e-07,1e-05,PASS,2.14.1+cu130
+dl_model_chunks.pt,97945e7df54741622a299197a04e24be742638162d98086a22649d84fd979f8b,Tesla T4,107,1.1920928955078125e-07,1e-05,PASS,2.14.1+cu130

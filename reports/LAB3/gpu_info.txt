@@ -1,0 +1,4 @@
+GPU: Tesla T4
+PyTorch: 2.14.1+cu130
+CUDA runtime: 13.0
+Repository: https://github.com/Alen0013/Lab1-Sargsyan

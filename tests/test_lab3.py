@@ -1,3 +1,5 @@
+"""Простые проверки ЛР3, вариант 25."""
+
 import numpy as np
 import pytest
 from pydantic import ValidationError
@@ -80,9 +82,10 @@ def test_unfixed_seed_changes_predictions():
 def test_stream_memory_is_bounded():
     config = lab3.load_config()
     memory, growth = lab3.stream_memory_check(config)
-    assert [row["rows"] for row in memory] == [569, 2276]
+    assert [row["rows"] for row in memory] == [569, 569 * 32]
     assert max(row["max_chunk"] for row in memory) <= config.chunk_size
-    assert growth <= 2.0
+    assert growth <= 8.0
+    assert all(row["rss_peak_mb"] >= row["rss_start_mb"] for row in memory)
 
 
 def test_cpu_gpu_parity_reports_unavailable_or_pass():
@@ -93,3 +96,61 @@ def test_cpu_gpu_parity_reports_unavailable_or_pass():
     parity = lab3.device_parity(result, config)
     assert parity["status"] == "NOT_TESTED"
     assert parity["max_diff"] is None
+
+
+def test_rss_measurement_two_isolated_processes():
+    config = lab3.load_config().model_copy(update={"max_epochs": 5, "patience": 2})
+    # Проверяем механизм профилирования RSS на выделенных процессах.
+    row = lab3.run_isolated_worker("_stream_profile", lab3.data_path(config))
+    assert row["rows"] == 569
+    assert row["max_chunk"] <= config.chunk_size
+    assert row["rss_peak_mb"] >= row["rss_start_mb"] > 0
+    assert row["sampling_ms"] == 5
+
+
+def test_cuda_parity_requires_real_gpu():
+    if lab3.torch.cuda.is_available():
+        pytest.skip("CUDA есть: факт паритета проверяется отдельной командой parity")
+    with pytest.raises(RuntimeError, match="CUDA не найдена"):
+        lab3.checkpoint_device_parity(lab3.load_config(), strict_cuda=True)
+
+
+def test_mlflow_does_not_require_rss_for_repeat_runs(monkeypatch):
+    """Повтор/изменённый seed не имеют RSS-полей, это штатная ситуация."""
+    import sys
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    logged = []
+    fake_mlflow = SimpleNamespace(
+        set_tracking_uri=lambda uri: None,
+        set_experiment=lambda name: None,
+        start_run=lambda run_name: nullcontext(
+            SimpleNamespace(info=SimpleNamespace(run_id="test"))
+        ),
+        log_params=lambda params: None,
+        log_metrics=lambda metrics: logged.append(metrics),
+        log_artifact=lambda artifact: None,
+    )
+    monkeypatch.setitem(sys.modules, "mlflow", fake_mlflow)
+    config = lab3.load_config()
+    base = {
+        "mode": "chunks",
+        "init_seed": config.seed,
+        "metrics": {"brier": {"value": 0.04}},
+        "seconds": 0.4,
+        "temperature": 1.2,
+        "curves": [{"val_loss": 0.1}],
+    }
+    assert lab3.log_mlflow(base, config, "lab3_chunks_repeat", []) == "test"
+    assert "rss_peak_mb" not in logged[-1]
+    assert "rss_delta_mb" not in logged[-1]
+
+    measured = {**base, "rss_peak_mb": 180.0, "rss_delta_mb": 12.5}
+    assert lab3.log_mlflow(measured, config, "lab3_chunks", []) == "test"
+    assert logged[-1]["rss_peak_mb"] == 180.0
+    assert logged[-1]["rss_delta_mb"] == 12.5
+
+    # Неполные измерения не должны скрываться.
+    with pytest.raises(ValueError, match="Неполный RSS"):
+        lab3.log_mlflow({**base, "rss_peak_mb": 180.0}, config, "bad", [])
