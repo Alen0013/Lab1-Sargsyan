@@ -2,4 +2,4 @@ PASS: batch_size=0: ValidationError: 1 validation error for Config
 PASS: seed=-1: ValidationError: 1 validation error for Config
 PASS: hidden1=0: ValidationError: 1 validation error for Config
 PASS: seed 42 vs 43: max prediction difference 0.066897452
-MLflow changed-initialization run_id: dd7580eafb9446d9b81ee8030261e5ab
+MLflow changed-initialization run_id: 2b700ad989b24b099246290a5040c32d
