@@ -32,7 +32,7 @@ PyTorch MLP **30 → 64 → 32 → 1** (ReLU, 4097 обучаемых парам
 Режим совпадения: **допуск 0.005** для ключевых метрик при двух запусках chunks с одинаковым seed. Проверка: `reproducibility.log`.
 Repeat chunks seed=42: PASS; max key metric delta=0 (tolerance 0.005).
 MLflow repeat run_id: ba3189ddd5174a45b08feab93a9160f8
-Паритет CPU/CUDA: **NOT_TESTED** — CUDA недоступна на машине замера. Это не выполненная проверка. Нужен запуск `python lab3.py parity` на NVIDIA GPU с теми же чекпоинтами; источник `device_parity.csv`.
+Паритет CPU/CUDA: **PASS** (порог 1e-5; dl_model.pt: n=107, max|CPU-CUDA|=1.1920929e-07; dl_model_chunks.pt: n=107, max|CPU-CUDA|=1.1920929e-07). GPU: Tesla T4; PyTorch: 2.14.1+cu130. Одинаковые веса чекпоинтов и float32-входы, sigmoid после температуры. Источники: `device_parity.csv`, `lab3.py parity`.
 `dl_negative.log`: неправильные настройки отвергнуты Pydantic, а обучение с другой случайной инициализацией даёт различающиеся предсказания. Тест потокового загрузчика проверяет ограничение размера порции.
 
 ## Модель и сравнение с ЛР2
