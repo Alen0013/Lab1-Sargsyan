@@ -1,4 +1,4 @@
-# Лабораторные работы №1, №2, №3 и №4
+# Лабораторные работы №1–№5
 ## Вариант 25 — Калибровка вероятностей
 
 **Выполнил:** Саргсян Ален Артурович
@@ -17,23 +17,27 @@
 | `lab2.py` | ML-пайплайн: полный датасет и чанки |
 | `lab3.py` | DL-пайплайн PyTorch: полный датасет и потоковая загрузка |
 | `lab4.py` | ML-валидатор входных данных: full и chunks |
+| `lab5.py` | Генератор похожих и случайных синтетических данных |
 | `check_staged.py` | Проверка файлов перед коммитом |
 | `negative_controls.py` | Проверка блокировки трёх ошибочных коммитов |
 | `configs/lab1.yaml` | Настройки анализа ЛР1 |
 | `configs/lab2.yaml` | Настройки обучения ЛР2 (Pydantic) |
 | `configs/lab3.yaml` | Параметры нейросети и обучения ЛР3 (Pydantic) |
 | `configs/lab4.yaml` | Настройки валидатора ЛР4 (Pydantic) |
+| `configs/lab5.yaml` | Настройки Pydantic для ЛР5 |
 | `data/raw/breast_cancer.csv` | Исходный датасет |
 | `tests/test_lab1.py` | Тесты ЛР1 |
 | `tests/test_lab2.py` | Тесты ЛР2 |
 | `tests/test_lab3.py` | Тесты ЛР3 |
 | `tests/test_lab4.py` | Тесты ЛР4 |
+| `tests/test_lab5.py` | Тесты ЛР5 с покрытием |
 | `.pre-commit-config.yaml` | Настройки Git-проверок |
 | `.github/workflows/ci.yml` | Автоматическая проверка на GitHub |
 | `reports/LAB1/` | Результаты анализа, графики и отчёт ЛР1 |
 | `reports/LAB2/` | Метрики, модели, отчёт и проверки ЛР2 |
 | `reports/LAB3/` | Модель PyTorch, метрики, кривые, отчёт и проверки ЛР3 |
 | `reports/LAB4/` | Метрики, NPZ, отчёт и негативные проверки ЛР4 |
+| `reports/LAB5/` | Отчёт, синтетика, PSI/KS, тесты ЛР5 |
 
 ### Запуск программы
 
@@ -259,3 +263,36 @@ MLflow run_id: `full` — `7e5dfdd3d4d24f7a81677846473918af`; `chunks` — `c191
 - [`reproducibility.log`](reports/LAB4/reproducibility.log) — сравнение статистик, режимов и повтора.
 
 Результаты и идентификаторы MLflow формируются при запуске на компьютере исполнителя.
+
+### ЛР5 — управляемый генератор синтетических данных
+
+**Цель:** получать «похожие» и «случайные» табличные данные варианта 25,
+измерять отличия PSI/KS и проверять дрейф и воспроизводимость.
+
+Используется тот же исходный датасет Breast Cancer Wisconsin Diagnostic.
+В режиме `similar` выполняется бутстрэп по классам с небольшим шумом.
+В режиме `random` создаются независимые гауссовы признаки в допустимых диапазонах.
+Настройки: [`configs/lab5.yaml`](configs/lab5.yaml), в том числе seed, объём,
+сдвиг средних, доля класса malignant, переворот меток и сезонный сдвиг.
+Сезонность здесь искусственная: исходные данные не являются временным рядом.
+
+Запуск в PyCharm:
+
+```powershell
+.\.venv312\Scripts\python.exe lab5.py run
+.\.venv312\Scripts\python.exe lab5.py verify
+```
+
+Результаты автоматически сохраняются в `reports/LAB5/`:
+
+- [`lab5_report.md`](reports/LAB5/lab5_report.md) — сравнение режимов, пороги и выводы.
+- [`synthetic_metrics.csv`](reports/LAB5/synthetic_metrics.csv) — средние, PSI и KS по признакам.
+- [`generator_config.json`](reports/LAB5/generator_config.json) — seed, дрейф, хеши, MLflow run ID.
+- [`generator_tests.log`](reports/LAB5/generator_tests.log) — реальный pytest-cov, требование ≥80%.
+- [`synthetic_similar.csv`](reports/LAB5/synthetic_similar.csv) и
+  [`synthetic_random.csv`](reports/LAB5/synthetic_random.csv) — выходные наборы
+  для следующих лабораторных работ.
+
+Повторная генерация с тем же seed проверяется побайтово; изменение seed,
+неверные настройки и все четыре ручки дрейфа проверяются тестами.
+MLflow хранится локально в `mlruns/`, в Git не добавляется.

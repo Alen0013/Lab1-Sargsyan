@@ -1,4 +1,4 @@
-name: LAB1 LAB2 LAB3 LAB4 quality
+name: LAB1 LAB2 LAB3 LAB4 LAB5 quality
 on:
   push:
     branches: [main, develop, 'feature/**', 'fix/**', 'docs/**']
@@ -48,14 +48,19 @@ jobs:
         run: python lab4.py run
       - name: Verify Lab4 validator params
         run: python lab4.py verify
+      - name: Run Lab5 generator and coverage tests
+        run: python lab5.py run
+      - name: Verify Lab5 synthetic data hashes
+        run: python lab5.py verify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() && steps.fresh.outcome == 'success' }}
         with:
-          name: lab1-lab2-lab3-lab4-check-evidence
+          name: lab1-lab2-lab3-lab4-lab5-check-evidence
           path: |
             reports/LAB1/
             reports/LAB2/
             reports/LAB3/
             reports/LAB4/
+            reports/LAB5/
             mlruns/
           retention-days: 14
