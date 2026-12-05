@@ -1,0 +1,18 @@
+author: Саргсян Ален Артурович
+variant: 25
+data_path: data/raw/breast_cancer.csv
+model_path: reports/LAB2/ml_model.joblib
+chunk_size: 32
+seed: 42
+test_fraction: 0.2
+calibration_fraction: 0.2
+method: diagonal_mahalanobis
+distance_threshold: 15.0
+confidence_threshold: 0.60
+covariance_regularization: 0.1
+mean_shift_std: 6.0
+outlier_std: 25.0
+min_foreign_recall: 0.90
+max_false_reject_rate: 0.10
+stat_tolerance: 1.0e-8
+max_stream_rss_growth_mb: 12.0

@@ -1,0 +1,13 @@
+PASS chunk_size=0: ValidationError
+PASS confidence_threshold=1.1: ValidationError
+PASS method=unknown: ValidationError
+PASS nonfinite: REJECT: NON_FINITE_FEATURES: обнаружены NaN/Inf
+PASS wrong_features: REJECT: BAD_FEATURE_SHAPE: ожидаются ровно 30 признаков
+PASS unknown_category: REJECT: UNSUPPORTED_CATEGORY: ожидаются числовые признаки
+
+TEST_CASES:
+case,expected,rejected,accepted,verdict
+mean_shift,reject,107,0,PASS
+outlier,reject,107,0,PASS
+label_flip,reject,104,3,LIMITATION
+unknown_category,reject,107,0,PASS
