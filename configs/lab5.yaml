@@ -1,0 +1,14 @@
+author: Саргсян Ален Артурович
+variant: 25
+data_path: data/raw/breast_cancer.csv
+mode: both
+n_rows: 1500
+seed: 42
+psi_bins: 10
+similar_noise_std: 0.003
+drift:
+  mean_shift_std: 0.0
+  malignant_share: null
+  label_flip_fraction: 0.0
+  seasonal_amplitude: 0.0
+  seasonal_period: 24
