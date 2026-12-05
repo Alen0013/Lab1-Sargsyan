@@ -1,0 +1,45 @@
+{
+  "variant": 25,
+  "author": "Саргсян Ален Артурович",
+  "data_sha256": "fed3eb72d0575ef6192293f5093c6e801b1476b577d0386bf4455504522172ed",
+  "git_commit": "b25c4823c412d97fc6893cc2a03eb5dd963de520",
+  "configuration": {
+    "author": "Саргсян Ален Артурович",
+    "variant": 25,
+    "data_path": "data/raw/breast_cancer.csv",
+    "mode": "both",
+    "n_rows": 1500,
+    "seed": 42,
+    "psi_bins": 10,
+    "similar_noise_std": 0.003,
+    "drift": {
+      "mean_shift_std": 0.0,
+      "malignant_share": null,
+      "label_flip_fraction": 0.0,
+      "seasonal_amplitude": 0.0,
+      "seasonal_period": 24
+    }
+  },
+  "outputs": [
+    {
+      "mode": "similar",
+      "sha256": "1efd5c258d3e4a4129d83536508c023ebb23a0e9341ce8cbe9d8ea23115b062a",
+      "run_id": "d0b81af910754545bb792ded17160f4b",
+      "mean_psi": 0.005249571520071308,
+      "mean_ks": 0.02008021870728373,
+      "similar_pass": 30,
+      "random_pass": 0,
+      "class_share": 0.37266666666666665
+    },
+    {
+      "mode": "random",
+      "sha256": "011ad71e06686bfd80f025aabe49c6ece7d69d3230d871c7246d2216d3fa1e3b",
+      "run_id": "b6eec5c4b8d14b658ab89f4f7b5440d1",
+      "mean_psi": 0.4657589010484309,
+      "mean_ks": 0.18256656902948645,
+      "similar_pass": 0,
+      "random_pass": 29,
+      "class_share": 0.37266666666666665
+    }
+  ]
+}
