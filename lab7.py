@@ -397,16 +397,31 @@ def unused_port():
         return int(sock.getsockname()[1])
 
 
-def await_server(url, attempts=80):
+def await_server(url, attempts=240, process=None):
+    """Wait for the local service; report startup errors and unsuccessful health checks."""
+    last_check = "no response yet"
     for _ in range(attempts):
+        if process is not None and process.poll() is not None:
+            data = process.stderr.read() if process.stderr is not None else b""
+            error = data.decode("utf-8", errors="replace")[-4000:]
+            raise RuntimeError(
+                f"Uvicorn exited with code {process.returncode} on {url}\n"
+                f"Uvicorn stderr:\n{error or '(empty)'}"
+            )
         try:
-            r = httpx.get(url + "/health", timeout=1.5)
-            if r.status_code == 200:
+            response = httpx.get(url + "/health", timeout=1.5, trust_env=False)
+            if response.status_code == 200:
                 return
-        except (httpx.RequestError, httpx.TimeoutException):
-            pass
-        time.sleep(0.2)
-    raise RuntimeError(f"Uvicorn did not become ready: {url}")
+            last_check = f"HTTP {response.status_code}: {response.text[:250]}"
+        except (httpx.RequestError, httpx.TimeoutException) as exc:
+            last_check = f"{type(exc).__name__}: {exc}"
+        time.sleep(0.25)
+    raise RuntimeError(
+        f"Uvicorn did not become ready: {url}; "
+        f"pid={process.pid if process is not None else 'unknown'}; "
+        f"status={process.poll() if process is not None else 'unknown'}; "
+        f"last_health_check={last_check}"
+    )
 
 
 def negative_contracts(client, reference, cap):
@@ -624,8 +639,10 @@ def run(skip_mlflow=False, skip_evidently=False):
         stderr=subprocess.PIPE,
     )
     try:
-        await_server(url)
-        with httpx.Client(base_url=url, timeout=config.sample_timeout_seconds) as client:
+        await_server(url, process=process)
+        with httpx.Client(
+            base_url=url, timeout=config.sample_timeout_seconds, trust_env=False
+        ) as client:
             bench = benchmark(client, clean, config)
             cap = worker_cap(config)
             negative = negative_contracts(client, reference, cap)
