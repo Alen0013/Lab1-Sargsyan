@@ -1,0 +1,10 @@
+author: Саргсян Ален Артурович
+variant: 25
+data_path: data/raw/breast_cancer.csv
+base_model: reports/LAB2/ml_model.joblib
+candidate_epochs: 9
+candidate_alpha: 0.0003
+canary_share: 0.1
+range_margin: 0.5
+seed: 42
+requests_per_endpoint: 100
