@@ -1,0 +1,7 @@
+EXPECTED HTTP 422: missing_samples
+EXPECTED HTTP 422: incorrect_type
+EXPECTED HTTP 422: wrong_feature_count
+EXPECTED HTTP 422: out_of_range
+EXPECTED HTTP 422: too_many_workers
+PASS forced loky worker exit (TerminatedWorkerError); live /health=200, /predict/batch=200
+PASS injected inference task exception: sequential fallback preserved 64/64 results
