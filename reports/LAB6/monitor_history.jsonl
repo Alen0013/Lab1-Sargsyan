@@ -1,0 +1,3 @@
+{"time": "2026-12-13T16:31:20+00:00", "service": "ok", "active": "v1", "successful": 303, "requests": 307, "unexpected_failures": 0, "validation_rejections": 4, "versions": {"v1": "working", "v2": "canary"}}
+{"time": "2026-12-13T16:31:21+00:00", "service": "ok", "active": "v2", "successful": 427, "requests": 431, "unexpected_failures": 0, "validation_rejections": 4, "versions": {"v1": "retired", "v2": "working"}}
+{"time": "2026-12-13T16:31:23+00:00", "service": "ok", "active": "v1", "successful": 809, "requests": 813, "unexpected_failures": 0, "validation_rejections": 4, "versions": {"v1": "working", "v2": "retired"}}

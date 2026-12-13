@@ -1,0 +1,1524 @@
+{
+  "author": "Саргсян Ален Артурович",
+  "variant": 25,
+  "code_commit": "a7eecc52b826d0afd7295b4d5a213b28e6a36132",
+  "source_sha256": "fed3eb72d0575ef6192293f5093c6e801b1476b577d0386bf4455504522172ed",
+  "active": "v1",
+  "previous": "v2",
+  "canary": null,
+  "canary_share": 0.1,
+  "feature_min": [
+    -2.4615,
+    -3.5600000000000005,
+    -22.36999999999999,
+    -982.3,
+    -0.0027549999999999866,
+    -0.13754,
+    -0.2134,
+    -0.1006,
+    0.006999999999999992,
+    0.02743,
+    -1.2649000000000001,
+    -1.9022,
+    -9.72415,
+    -260.897,
+    -0.009095500000000001,
+    -0.044511999999999996,
+    -0.198,
+    -0.026395,
+    -0.027652000000000003,
+    -0.0135778,
+    -4.5920000000000005,
+    -6.034999999999998,
+    -40.62499999999999,
+    -1766.8500000000001,
+    -0.004545000000000007,
+    -0.488065,
+    -0.626,
+    -0.1455,
+    -0.053950000000000026,
+    -0.021189999999999994
+  ],
+  "feature_max": [
+    38.3005,
+    53.56,
+    258.78999999999996,
+    3662.1,
+    0.21878499999999998,
+    0.5063799999999999,
+    0.6402,
+    0.30179999999999996,
+    0.403,
+    0.11754999999999999,
+    4.2523,
+    7.147399999999999,
+    32.54805,
+    809.8990000000001,
+    0.0341385,
+    0.145584,
+    0.5940000000000001,
+    0.07918499999999999,
+    0.114484,
+    0.044312599999999994,
+    49.584,
+    68.065,
+    348.47499999999997,
+    6260.95,
+    0.298315,
+    1.573355,
+    1.8780000000000001,
+    0.4365,
+    0.78785,
+    0.28373
+  ],
+  "versions": {
+    "v1": {
+      "path": "models/model_v1.joblib",
+      "sha256": "5540e69ae8c1d5d634828b30d614eb790a7a8d0814caae4a445629898a0dab4c",
+      "status": "working",
+      "metrics": {
+        "brier": 0.03353050105051346,
+        "accuracy": 0.9626168224299065,
+        "test_n": 107
+      },
+      "training": "Published calibrated classifier from Lab2"
+    },
+    "v2": {
+      "path": "models/model_v2.joblib",
+      "sha256": "e360778346546543225a97b39d3c3919e6e6cc6f1857c6fbefd79340cc29ad33",
+      "status": "retired",
+      "metrics": {
+        "brier": 0.034912165007312666,
+        "accuracy": 0.9626168224299065,
+        "test_n": 107
+      },
+      "training": "Lab2 SGD logistic epochs=9, alpha=0.0003"
+    }
+  },
+  "history": [
+    {
+      "time": "2026-12-13T16:31:16+00:00",
+      "action": "prepare",
+      "version": "v2",
+      "status": "preparing"
+    },
+    {
+      "time": "2026-12-13T16:31:16+00:00",
+      "action": "ready",
+      "version": "v2",
+      "status": "ready"
+    },
+    {
+      "time": "2026-12-13T16:31:16+00:00",
+      "action": "canary",
+      "version": "v2",
+      "status": "canary"
+    },
+    {
+      "time": "2026-12-13T16:31:16+00:00",
+      "action": "activate",
+      "version": "v1",
+      "status": "working"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:21+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:22+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "promote",
+      "from": "v1",
+      "to": "v2",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    },
+    {
+      "time": "2026-12-13T16:31:23+00:00",
+      "action": "rollback",
+      "from": "v2",
+      "to": "v1",
+      "explanation": "Verified SHA256 and atomic pointer switch"
+    }
+  ]
+}

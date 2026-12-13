@@ -1,0 +1,16 @@
+LAB6 actual loopback HTTP drill; time=2026-12-13T16:31:25+00:00, commit=a7eecc52b826d0afd7295b4d5a213b28e6a36132
+MLflow run_id=3cf97df55db74974b89c2035ea5be21c
+HTTP /health: 100 successful requests
+HTTP /models: 100 successful requests
+HTTP /metrics: 100 successful requests
+HTTP /predict: 300 successful requests
+HTTP /promote: 100 successful requests
+HTTP /rollback: 100 successful requests
+success_rate=1.000000; lost=0; seconds=4.3603
+during_switch_predict_total=300
+during_switch_predict_success=300
+EXPECTED HTTP 422 for missing
+EXPECTED HTTP 422 for type
+EXPECTED HTTP 422 for length
+EXPECTED HTTP 422 for out_of_range
+PASS: tampered candidate rejected HTTP 409, active v1 remained available

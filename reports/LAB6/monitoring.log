@@ -1,0 +1,3 @@
+2026-12-13T16:31:20+00:00 service=ok active=v1 successful=303 unexpected_failures=0
+2026-12-13T16:31:21+00:00 service=ok active=v2 successful=427 unexpected_failures=0
+2026-12-13T16:31:23+00:00 service=ok active=v1 successful=809 unexpected_failures=0
