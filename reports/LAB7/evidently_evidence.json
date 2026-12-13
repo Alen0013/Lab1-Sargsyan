@@ -1,0 +1,11 @@
+{
+  "library": "evidently",
+  "version": "0.7.23",
+  "html_path": "mlartifacts/LAB7/evidently_drift.html",
+  "html_sha256": "c20b8ac83e0d985a8570c8fd511f654d7084f5fc2bf90c41a96b0bbeae1a2c6b",
+  "html_bytes": 5826866,
+  "reference_rows": 1200,
+  "current_rows": 768,
+  "columns": 31,
+  "method": "DataDriftPreset"
+}

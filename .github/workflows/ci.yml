@@ -1,4 +1,4 @@
-name: LAB1 LAB2 LAB3 LAB4 LAB5 LAB6 quality
+name: LAB1 LAB2 LAB3 LAB4 LAB5 LAB6 LAB7 quality
 on:
   push:
     branches: [main, develop, 'feature/**', 'fix/**', 'docs/**']
@@ -56,10 +56,14 @@ jobs:
         run: python lab6.py run
       - name: Verify Lab6 registry and model hashes
         run: python lab6.py verify
+      - name: Run Lab7 batch HTTP benchmark and Evidently drift monitor
+        run: python lab7.py run
+      - name: Verify Lab7 drift detection and benchmark evidence
+        run: python lab7.py verify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() && steps.fresh.outcome == 'success' }}
         with:
-          name: lab1-lab2-lab3-lab4-lab5-lab6-evidence
+          name: lab1-lab2-lab3-lab4-lab5-lab6-lab7-evidence
           path: |
             reports/LAB1/
             reports/LAB2/
@@ -67,5 +71,7 @@ jobs:
             reports/LAB4/
             reports/LAB5/
             reports/LAB6/
+            reports/LAB7/
+            mlartifacts/LAB7/
             mlruns/
           retention-days: 14

@@ -1,0 +1,21 @@
+author: Саргсян Ален Артурович
+variant: 25
+seed: 42
+max_workers: 4
+batch_size: 128
+warmup_repeats: 2
+benchmark_repeats: 4
+reference_rows: 1200
+clean_rows: 768
+drift_rows: 768
+window_size: 256
+window_step: 128
+psi_bins: 10
+feature_psi_threshold: 0.30
+min_shifted_features: 6
+prediction_csi_threshold: 0.50
+single_feature_psi_threshold: 1.15
+deadline_samples: 384
+mean_shift_std: 1.5
+malignant_share: 0.92
+sample_timeout_seconds: 30
